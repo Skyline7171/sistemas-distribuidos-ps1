@@ -22,7 +22,6 @@ function App() {
   const [query, setQuery] = useState('')
   const [cargando, setCargando] = useState(false)
   const [mensaje, setMensaje] = useState(null)
-  const [error, setError] = useState(null)
 
   useEffect(() => {
     const getSession = async () => {
@@ -39,12 +38,15 @@ function App() {
     return () => listener.subscription.unsubscribe()
   }, [])
 
-  const showMessage = useCallback((text, isError = false) => {
-    setMensaje(text)
-    setError(isError)
+  const showMessage = useCallback((text, type = "info") => {
+    setMensaje({
+      text,
+      type,
+      id: Date.now()
+    })
+
     setTimeout(() => {
       setMensaje(null)
-      setError(null)
     }, 3500)
   }, [])
 
@@ -58,7 +60,7 @@ function App() {
 
     setCargando(false)
     if (error) {
-      showMessage('Error cargando productos: ' + error.message, true)
+      showMessage('Error cargando productos: ' + error.message, 'error')
       return
     }
     setProductos(data)
@@ -75,8 +77,8 @@ function App() {
     setCargando(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password })
     setCargando(false)
-    if (error) return showMessage('Login fallido: ' + error.message, true)
-    showMessage('Login exitoso, cargando datos...')
+    if (error) return showMessage('Login fallido: ' + error.message, 'error')
+    showMessage('Login exitoso, cargando datos...', 'info')
     cargarProductos()
   }
 
@@ -84,7 +86,7 @@ function App() {
     await supabase.auth.signOut()
     setSession(null)
     setProductos([])
-    showMessage('Sesión cerrada')
+    showMessage('Sesión cerrada', 'success')
   }
 
   const limpiarFormulario = () => {
@@ -103,7 +105,7 @@ function App() {
   const agregarProducto = async (event) => {
     event.preventDefault()
     const validacion = validarProducto(formProducto)
-    if (validacion) return showMessage(validacion, true)
+    if (validacion) return showMessage(validacion, 'error')
 
     // Verificar si ya existe un producto con ese nombre
     setCargando(true)
@@ -115,19 +117,19 @@ function App() {
 
     if (errorConsulta) {
       setCargando(false)
-      return showMessage('Error verificando nombre duplicado: ' + errorConsulta.message, true)
+      return showMessage('Error verificando nombre duplicado: ' + errorConsulta.message, 'error')
     }
     if (productosExistentes && productosExistentes.length > 0) {
       setCargando(false)
-      return showMessage('Ya existe un producto activo con ese nombre. Elige un nombre diferente.', true)
+      return showMessage('Ya existe un producto activo con ese nombre. Elige un nombre diferente.', 'error')
     }
 
     const { error } = await supabase.from('productos').insert([{ nombre: formProducto.nombre, precio: Number(formProducto.precio), stock: Number(formProducto.stock), descripcion: formProducto.descripcion, activo: true }])
     setCargando(false)
 
-    if (error) return showMessage('Error agregando producto: ' + error.message, true)
+    if (error) return showMessage('Error agregando producto: ' + error.message, 'error')
 
-    showMessage('Producto agregado correctamente')
+    showMessage('Producto agregado correctamente', 'success')
     limpiarFormulario()
     cargarProductos()
   }
@@ -140,10 +142,10 @@ function App() {
 
   const modificarProducto = async (event) => {
     event.preventDefault()
-    if (!formProducto.id) return showMessage('Selecciona un producto de la lista para modificar.', true)
+    if (!formProducto.id) return showMessage('Selecciona un producto de la lista para modificar.', 'error')
 
     const validacion = validarProducto(formProducto)
-    if (validacion) return showMessage(validacion, true)
+    if (validacion) return showMessage(validacion, 'error')
 
     // Verificar si el nombre cambió y si ya existe otro producto con ese nombre
     if (formProducto.nombre !== productoSeleccionadoNombre) {
@@ -156,9 +158,9 @@ function App() {
         .neq('id', formProducto.id)
 
       setCargando(false)
-      if (errorConsulta) return showMessage('Error verificando nombre duplicado: ' + errorConsulta.message, true)
+      if (errorConsulta) return showMessage('Error verificando nombre duplicado: ' + errorConsulta.message, 'error')
       if (productosExistentes && productosExistentes.length > 0) {
-        return showMessage('Ya existe un producto activo con ese nombre. Elige un nombre diferente.', true)
+        return showMessage('Ya existe un producto activo con ese nombre. Elige un nombre diferente.', 'error')
       }
     }
 
@@ -172,10 +174,10 @@ function App() {
 
     setCargando(false)
 
-    if (error) return showMessage('Error modificando producto: ' + error.message, true)
-    if (!data || data.length === 0) return showMessage('Conflicto de concurrencia: producto actualizado por otro usuario.', true)
+    if (error) return showMessage('Error modificando producto: ' + error.message, 'error')
+    if (!data || data.length === 0) return showMessage('Conflicto de concurrencia: producto actualizado por otro usuario.', 'error')
 
-    showMessage('Producto modificado con éxito')
+    showMessage('Producto modificado con éxito', 'success')
     setSelectTab('Listar')
     limpiarFormulario()
     cargarProductos()
@@ -192,9 +194,9 @@ function App() {
       .eq('version', producto.version)
 
     setCargando(false)
-    if (error) return showMessage('Error al dar de baja: ' + error.message, true)
+    if (error) return showMessage('Error al dar de baja: ' + error.message, 'error')
 
-    showMessage('Producto dado de baja')
+    showMessage('Producto dado de baja', 'success')
     cargarProductos()
   }
 
@@ -207,7 +209,7 @@ function App() {
 
     const { data, error } = await queryBuilder
     setCargando(false)
-    if (error) return showMessage('Error al buscar productos: ' + error.message, true)
+    if (error) return showMessage('Error al buscar productos: ' + error.message, 'error')
 
     setProductos(data)
   }
@@ -247,9 +249,9 @@ function App() {
           </form>
 
           {mensaje && (
-            <p className={error ? 'message error' : 'message info'}>
-              {mensaje}
-            </p>
+            <div className={`toast ${mensaje.type}`}>
+              {mensaje.text}
+            </div>
           )}
         </section>
       </main>
@@ -276,7 +278,11 @@ function App() {
       </nav>
 
       <section className="content">
-        {mensaje && <p className={error ? 'error' : 'info'}>{mensaje}</p>}
+        {mensaje && (
+          <div className={`toast ${mensaje.type}`}>
+            {mensaje.text}
+          </div>
+        )}
 
         {selectTab === 'Listar' && (
           <section className="card">

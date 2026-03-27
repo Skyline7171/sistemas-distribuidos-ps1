@@ -9,7 +9,6 @@
   --danger: #ef4444;
 }
 
-/* Reset básico */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -22,14 +21,12 @@ body {
   color: var(--text);
 }
 
-/* Layout principal */
 .app {
   max-width: 1200px;
   margin: auto;
   padding: 24px;
 }
 
-/* HEADER */
 header {
   display: flex;
   justify-content: space-between;
@@ -50,7 +47,6 @@ header h1 {
   color: var(--muted);
 }
 
-/* BOTONES */
 button {
   border: none;
   padding: 8px 14px;
@@ -174,7 +170,6 @@ tr:hover {
   background: rgba(255,255,255,0.03);
 }
 
-/* ACCIONES */
 .actions {
   display: flex;
   gap: 8px;
@@ -186,7 +181,6 @@ tr:hover {
   margin-top: 10px;
 }
 
-/* MENSAJES */
 .info {
   background: #1e293b;
   padding: 10px;
@@ -202,7 +196,6 @@ tr:hover {
   margin-bottom: 10px;
 }
 
-/* HEADER COMO CARDS */
 .header-cards {
   display: flex;
   justify-content: space-between;
@@ -211,7 +204,6 @@ tr:hover {
   flex-wrap: wrap;
 }
 
-/* Card del usuario */
 .user-card {
   display: flex;
   align-items: center;
@@ -219,8 +211,45 @@ tr:hover {
   min-height: 70px;
 }
 
-/* Texto dentro del user */
 .user-card span {
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+.toast {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 14px 18px;
+  border-radius: 10px;
+  color: white;
+  font-size: 0.9rem;
+  min-width: 220px;
+  max-width: 320px;
+  z-index: 999;
+  animation: slideIn 0.3s ease;
+}
+
+.toast.info {
+  background: #1e293b;
+  border: 1px solid #334155;
+}
+
+.toast.success {
+  background: #16a34a;
+}
+
+.toast.error {
+  background: #dc2626;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) translateX(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateX(0);
+  }
 }
